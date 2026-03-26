@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EcoTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;1,300;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f7f2;--bg2:#ffffff;--bg3:#eef2e9;--bg4:#e4ead9;
+  --green:#2d6a3f;--green2:#3a8a52;--green3:#d4edda;--green4:#f0f9f2;
+  --sage:#7a9e7e;--sage2:#a8c5ac;
+  --amber:#c47c2b;--amber-bg:#fef6ec;
+  --danger:#c0392b;--danger-bg:#fdf0ee;
+  --text:#1a2e1d;--text2:#3d5c42;--text3:#7a9e7e;--text4:#b5cfb8;
+  --border:#dde8de;--border2:#c8deca;
+  --shadow:0 2px 12px rgba(45,106,63,0.08);
+  --shadow2:0 8px 32px rgba(45,106,63,0.12);
+  --radius:16px;--radius-sm:10px;--radius-xs:6px;
+  --transition:0.22s cubic-bezier(0.4,0,0.2,1);
+}
+html.dark{
+  --bg:#0a110c;--bg2:#0f1a12;--bg3:#152019;--bg4:#1a2a1e;
+  --green:#4ade80;--green2:#6ee7a0;--green3:rgba(74,222,128,0.12);--green4:rgba(74,222,128,0.07);
+  --sage:#5a8a5e;--sage2:#3d6642;
+  --amber:#fb923c;--amber-bg:rgba(251,146,60,0.1);
+  --danger:#f87171;--danger-bg:rgba(248,113,113,0.1);
+  --text:#ecfdf5;--text2:#a7f3d0;--text3:#6ee7b7;--text4:#2d6a3f;
+  --border:#1e3a24;--border2:#2a4d32;
+  --shadow:0 2px 12px rgba(0,0,0,0.3);
+  --shadow2:0 8px 32px rgba(0,0,0,0.4);
+}
+html.dark body::before{background-image:radial-gradient(circle at 20% 20%,rgba(74,222,128,0.04) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(74,222,128,0.03) 0%,transparent 50%)}
+html.dark .topbar{background:rgba(10,17,12,0.9)}
+html.dark .badge-transport{background:rgba(251,146,60,0.15);color:#fb923c}
+html.dark .badge-food{background:rgba(74,222,128,0.12);color:#4ade80}
+html.dark .badge-energy{background:rgba(96,165,250,0.15);color:#60a5fa}
+html.dark .badge-shopping{background:rgba(167,139,250,0.15);color:#a78bfa}
+html.dark .badge-active{background:rgba(74,222,128,0.12);color:#4ade80}
+html.dark .badge-inactive{background:rgba(107,114,128,0.15);color:#9ca3af}
+html.dark .btn-primary{color:#0a110c}
+html.dark .stat-card::after{background:rgba(74,222,128,0.05)}
+html.dark .form-input{color:var(--text)}
+.theme-btn{width:36px;height:36px;border-radius:var(--radius-xs);border:1px solid var(--border2);background:var(--bg3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--transition);flex-shrink:0}
+.theme-btn:hover{background:var(--green3);border-color:var(--green)}
+html:not(.dark) .theme-icon-moon{display:none}
+html.dark .theme-icon-sun{display:none}
+html{scroll-behavior:smooth;transition:background 0.3s}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background 0.3s,color 0.3s}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sage2);border-radius:99px}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle at 20% 20%,rgba(45,106,63,0.04) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(122,158,126,0.06) 0%,transparent 50%);pointer-events:none;z-index:0}
+
+/* VIEW TOGGLE */
+.view-toggle{display:flex;background:var(--bg3);border-radius:var(--radius-xs);padding:3px;gap:2px;border:1px solid var(--border)}
+.vt-btn{width:30px;height:28px;border:none;background:transparent;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all var(--transition)}
+.vt-btn.active{background:var(--bg2);color:var(--green);box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+html.phone-view .app{grid-template-columns:1fr!important}
+html.phone-view .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:70;width:260px;transform:translateX(-260px);box-shadow:var(--shadow2)}
+html.phone-view .sidebar.mobile-open{transform:translateX(0)!important}
+html.phone-view .topbar{display:none!important}
+html.phone-view .mobile-header{display:flex!important}
+html.phone-view .mobile-nav{display:block!important}
+html.phone-view .fab{display:flex!important}
+html.phone-view .main{height:calc(100vh - 56px);padding-bottom:70px}
+html.phone-view .stats-row{grid-template-columns:1fr 1fr!important}
+html.phone-view .dash-grid{grid-template-columns:1fr!important}
+html.phone-view .main-inner{padding:16px!important}
+html.laptop-view .app{grid-template-columns:260px 1fr!important}
+html.laptop-view .sidebar{position:sticky!important;transform:none!important;box-shadow:none!important}
+html.laptop-view .topbar{display:flex!important}
+html.laptop-view .mobile-header{display:none!important}
+html.laptop-view .mobile-nav{display:none!important}
+html.laptop-view .fab{display:none!important}
+html.laptop-view .main{height:100vh;padding-bottom:0}
+html.laptop-view .stats-row{grid-template-columns:repeat(4,1fr)!important}
+html.laptop-view .dash-grid{grid-template-columns:1fr 1fr!important}
+html.laptop-view .main-inner{padding:24px 28px!important}
+
+.app{position:relative;z-index:1;display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;transition:transform var(--transition)}
+.sidebar-logo{padding:28px 24px 22px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.logo-icon{width:34px;height:34px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.logo-text{font-family:'Fraunces',serif;font-size:22px;color:var(--green);font-weight:500;letter-spacing:-0.3px}
+.logo-text em{font-style:italic;color:var(--sage)}
+.logo-sub{font-size:11px;color:var(--text3);font-weight:300;padding-left:44px}
+.nav{padding:14px 12px;flex:1}
+.nav-section-label{font-size:10px;color:var(--text4);text-transform:uppercase;letter-spacing:0.1em;padding:10px 12px 5px;font-weight:500}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);transition:all var(--transition);margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.nav-btn:hover{color:var(--green);background:var(--green4)}
+.nav-btn.active{color:var(--green);background:var(--green3);font-weight:500}
+.nav-icon{width:16px;height:16px;flex-shrink:0;color:var(--text3);transition:color var(--transition)}
+.nav-btn.active .nav-icon{color:var(--green)}
+.nav-count{margin-left:auto;background:var(--bg3);color:var(--text3);font-size:10px;padding:2px 7px;border-radius:99px;font-weight:500}
+.nav-btn.active .nav-count{background:rgba(45,106,63,0.12);color:var(--green)}
+.sidebar-user{margin:12px;background:var(--bg3);border-radius:var(--radius-sm);padding:12px;cursor:pointer;transition:all var(--transition);border:1px solid transparent}
+.sidebar-user:hover{border-color:var(--border2);background:var(--green4)}
+.sidebar-user-inner{display:flex;align-items:center;gap:10px}
+.s-avatar{width:34px;height:34px;border-radius:50%;background:var(--green3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--green);flex-shrink:0}
+.s-name{font-size:13px;color:var(--text);font-weight:500;line-height:1.2}
+.s-email{font-size:11px;color:var(--text3);font-weight:300}
+.s-change{font-size:10px;color:var(--sage);margin-top:2px}
+.mobile-header{display:none;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
+.mobile-logo{font-family:'Fraunces',serif;font-size:20px;color:var(--green);font-weight:500}
+.mobile-logo em{font-style:italic;color:var(--sage)}
+.hamburger{width:36px;height:36px;border:none;background:var(--bg3);border-radius:var(--radius-xs);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mobile-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:60;display:none;opacity:0;transition:opacity var(--transition)}
+.mobile-overlay.open{display:block;opacity:1}
+.sidebar.mobile-open{transform:translateX(0)!important}
+.topbar{background:rgba(245,247,242,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;transition:box-shadow var(--transition)}
+.topbar.scrolled{box-shadow:var(--shadow)}
+.page-title{font-family:'Fraunces',serif;font-size:22px;color:var(--text);font-weight:500}
+.topbar-right{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition);border:none;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 2px 8px rgba(45,106,63,0.25)}
+.btn-primary:hover{background:var(--green2)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--bg3);color:var(--green)}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(192,57,43,0.15)}
+.btn-danger:hover{background:#fae0dd}
+.btn-amber{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(196,124,43,0.15)}
+.btn-sm{padding:6px 13px;font-size:12px}
+.main{overflow-y:auto;height:100vh}
+.main-inner{padding:24px 28px;max-width:1100px}
+.page{display:none}
+.page.active{display:block}
+.page.active .anim-up{animation:up var(--transition) both}
+.page.active .anim-up:nth-child(1){animation-delay:0s}
+.page.active .anim-up:nth-child(2){animation-delay:0.04s}
+.page.active .anim-up:nth-child(3){animation-delay:0.08s}
+.page.active .anim-up:nth-child(4){animation-delay:0.12s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all var(--transition);position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;background:var(--green3);opacity:0.5;transition:transform var(--transition)}
+.stat-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.stat-card:hover::after{transform:scale(1.4)}
+.stat-icon{width:32px;height:32px;border-radius:8px;background:var(--green3);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;font-weight:500}
+.stat-value{font-family:'Fraunces',serif;font-size:30px;color:var(--text);font-weight:500;line-height:1}
+.stat-unit{font-size:12px;color:var(--text3);margin-top:4px;font-weight:300}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-family:'Fraunces',serif;font-size:17px;color:var(--text);font-weight:500}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px;transition:box-shadow var(--transition)}
+.card:hover{box-shadow:var(--shadow2)}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:500px}
+thead tr{background:var(--bg3)}
+th{padding:12px 16px;text-align:left;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;font-weight:500;white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:14px 16px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background var(--transition)}
+tbody tr:hover td{background:var(--green4)}
+.td-main{color:var(--text);font-weight:400}
+.empty-row td{text-align:center;color:var(--text3);padding:48px 20px;font-size:13px}
+.empty-icon{font-size:32px;margin-bottom:8px}
+.action-group{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 10px;border-radius:99px;font-weight:500;white-space:nowrap}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.badge-transport{background:#fef3e8;color:#c47c2b}.badge-transport::before{background:#c47c2b}
+.badge-food{background:var(--green3);color:var(--green)}.badge-food::before{background:var(--green)}
+.badge-energy{background:#eff6ff;color:#2563eb}.badge-energy::before{background:#2563eb}
+.badge-shopping{background:#f5f3ff;color:#6d28d9}.badge-shopping::before{background:#6d28d9}
+.badge-active{background:var(--green3);color:var(--green)}.badge-active::before{background:var(--green)}
+.badge-inactive{background:var(--bg3);color:var(--text3)}.badge-inactive::before{background:var(--text4)}
+.filter-row{display:flex;gap:7px;flex-wrap:wrap}
+.pill{padding:6px 14px;border-radius:99px;font-size:12px;cursor:pointer;border:1.5px solid var(--border2);color:var(--text3);background:var(--bg2);font-family:'DM Sans',sans-serif;transition:all var(--transition)}
+.pill:hover{border-color:var(--sage);color:var(--text2)}
+.pill.active{background:var(--green);color:#fff;border-color:var(--green);font-weight:500}
+.overlay{position:fixed;inset:0;background:rgba(26,46,29,0.5);z-index:100;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px)}
+.overlay.open{display:flex;animation:fadeOverlay 0.2s ease}
+@keyframes fadeOverlay{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg2);border-radius:24px 24px 0 0;padding:28px 24px 32px;width:100%;max-width:520px;animation:slideUp 0.3s cubic-bezier(0.34,1.2,0.64,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto 20px}
+.modal-title{font-family:'Fraunces',serif;font-size:20px;color:var(--text);margin-bottom:20px;font-weight:500}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+@media(min-width:640px){
+  .overlay{align-items:center}
+  .modal{border-radius:20px;max-width:480px;animation:scaleIn 0.25s cubic-bezier(0.34,1.1,0.64,1)}
+  @keyframes scaleIn{from{transform:scale(0.93);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-handle{display:none}
+}
+.form-group{margin-bottom:15px}
+.form-label{display:block;font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:500}
+.form-input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:all var(--transition);-webkit-appearance:none}
+.form-input:focus{border-color:var(--green2);background:var(--bg2);box-shadow:0 0 0 3px rgba(45,106,63,0.1)}
+.form-input::placeholder{color:var(--text4)}
+.form-input option{background:var(--bg2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-hint{font-size:11px;color:var(--text3);margin-top:4px;font-weight:300}
+.toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:300;pointer-events:none}
+.toast{background:var(--text);color:#f0f9f2;padding:11px 20px;border-radius:99px;font-size:13px;font-weight:500;opacity:0;transform:translateY(10px);transition:all 0.3s cubic-bezier(0.34,1.2,0.64,1);pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.15)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{background:var(--green);color:#fff}
+.toast.error{background:var(--danger);color:#fff}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.dash-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.dash-card-title{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:16px;font-weight:500}
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.prog-row:last-child{margin-bottom:0}
+.prog-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.prog-label{font-size:12px;color:var(--text2);width:72px;flex-shrink:0}
+.prog-track{flex:1;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;transition:width 1s cubic-bezier(0.4,0,0.2,1)}
+.prog-val{font-size:11px;color:var(--text3);width:44px;text-align:right;flex-shrink:0;font-weight:500}
+.chart-wrap{display:flex;align-items:flex-end;gap:8px;height:80px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.bar-outer{flex:1;width:100%;background:var(--bg3);border-radius:4px 4px 0 0;display:flex;align-items:flex-end;overflow:hidden}
+.bar-inner{width:100%;border-radius:4px 4px 0 0;transition:height 1s cubic-bezier(0.4,0,0.2,1);min-height:3px}
+.bar-day{font-size:10px;color:var(--text3);font-weight:500}
+.bar-col.today .bar-day{color:var(--green);font-weight:600}
+
+/* ═══ ECOCOACH BANNER ═══ */
+.coach-banner{border-radius:var(--radius);padding:20px 22px;margin-bottom:24px;display:flex;gap:16px;align-items:flex-start;position:relative;overflow:hidden;transition:all var(--transition);animation:up 0.3s ease both}
+.coach-banner.good{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac}
+.coach-banner.warn{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #fcd34d}
+.coach-banner.bad{background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1.5px solid #fdba74}
+.coach-banner.neutral{background:linear-gradient(135deg,#f8fafc,#f1f5f9);border:1.5px solid #cbd5e1}
+.coach-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.coach-banner.good .coach-icon{background:rgba(74,222,128,0.2)}
+.coach-banner.warn .coach-icon{background:rgba(251,191,36,0.2)}
+.coach-banner.bad .coach-icon{background:rgba(251,146,60,0.2)}
+.coach-banner.neutral .coach-icon{background:rgba(148,163,184,0.2)}
+.coach-body{flex:1;min-width:0}
+.coach-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px}
+.coach-banner.good .coach-label{color:#2d6a3f}
+.coach-banner.warn .coach-label{color:#92400e}
+.coach-banner.bad .coach-label{color:#9a3412}
+.coach-banner.neutral .coach-label{color:#475569}
+.coach-headline{font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:5px;line-height:1.3}
+.coach-banner.good .coach-headline{color:#14532d}
+.coach-banner.warn .coach-headline{color:#78350f}
+.coach-banner.bad .coach-headline{color:#7c2d12}
+.coach-banner.neutral .coach-headline{color:#1e293b}
+.coach-text{font-size:13px;line-height:1.6;font-weight:300}
+.coach-banner.good .coach-text{color:#166534}
+.coach-banner.warn .coach-text{color:#92400e}
+.coach-banner.bad .coach-text{color:#9a3412}
+.coach-banner.neutral .coach-text{color:#475569}
+.coach-score{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.coach-pip{width:28px;height:6px;border-radius:99px;transition:background 0.4s ease}
+.coach-score-label{font-size:11px;font-weight:500}
+.coach-refresh{position:absolute;top:14px;right:14px;width:28px;height:28px;border:none;background:transparent;cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0.4;transition:opacity var(--transition)}
+.coach-refresh:hover{opacity:0.8}
+.coach-dots{display:flex;gap:5px;padding:10px 0}
+.coach-dot{width:7px;height:7px;border-radius:50%;background:var(--sage);animation:dotpulse 1.2s ease-in-out infinite}
+.coach-dot:nth-child(2){animation-delay:0.2s}
+.coach-dot:nth-child(3){animation-delay:0.4s}
+@keyframes dotpulse{0%,80%,100%{transform:scale(0.7);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+/* ═══ ECOAI CHAT PAGE ═══ */
+.chat-page-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;height:560px}
+.chat-header{background:var(--green);padding:16px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.chat-header-avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.chat-header-name{font-family:'Fraunces',serif;font-size:16px;color:#fff;font-weight:500}
+.chat-header-sub{font-size:11px;color:rgba(255,255,255,0.75);margin-top:1px}
+.chat-header-clear{margin-left:auto;background:rgba(255,255,255,0.15);border:none;border-radius:var(--radius-xs);padding:5px 10px;font-size:12px;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background var(--transition)}
+.chat-header-clear:hover{background:rgba(255,255,255,0.25)}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.chat-msgs::-webkit-scrollbar{width:3px}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--sage2);border-radius:99px}
+.chat-msg{display:flex;gap:10px;animation:msgIn 0.2s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chat-msg.user{flex-direction:row-reverse}
+.chat-msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px;font-weight:500}
+.chat-msg.ai .chat-msg-avatar{background:var(--green3);color:var(--green)}
+.chat-msg.user .chat-msg-avatar{background:var(--green);color:#fff;font-size:11px}
+.chat-bubble{max-width:75%;padding:11px 14px;border-radius:16px;font-size:13px;line-height:1.6}
+.chat-msg.ai .chat-bubble{background:var(--bg3);color:var(--text);border-bottom-left-radius:4px;border:1px solid var(--border)}
+.chat-msg.user .chat-bubble{background:var(--green);color:#fff;border-bottom-right-radius:4px}
+.chat-msg-time{font-size:10px;color:var(--text4);margin-top:3px}
+.chat-msg.user .chat-msg-time{text-align:right}
+.typing-wrap{display:flex;gap:5px;padding:4px 0;align-items:center}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--sage);animation:dotpulse 1.2s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:0.2s}
+.typing-dot:nth-child(3){animation-delay:0.4s}
+.chat-suggestions{padding:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap}
+.chat-sugg{padding:6px 12px;border-radius:99px;font-size:12px;border:1px solid var(--border2);color:var(--text2);background:var(--bg2);cursor:pointer;transition:all var(--transition);font-family:'DM Sans',sans-serif}
+.chat-sugg:hover{background:var(--green3);border-color:var(--green);color:var(--green)}
+.chat-input-area{padding:12px 14px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;background:var(--bg2)}
+.chat-input{flex:1;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color var(--transition);resize:none;height:42px}
+.chat-input:focus{border-color:var(--green2)}
+.chat-input::placeholder{color:var(--text4)}
+.chat-send-btn{width:42px;height:42px;border-radius:var(--radius-sm);background:var(--green);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--transition)}
+.chat-send-btn:hover{background:var(--green2)}
+.chat-send-btn:disabled{opacity:0.4;cursor:not-allowed}
+.chat-send-btn:active{transform:scale(0.95)}
+
+/* mobile nav */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);z-index:40;padding:8px 0 max(12px,env(safe-area-inset-bottom))}
+.mobile-nav-inner{display:flex}
+.mobile-nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;border:none;background:none;font-family:'DM Sans',sans-serif}
+.mnb-icon{width:22px;height:22px;color:var(--text4);transition:color var(--transition)}
+.mnb-label{font-size:10px;color:var(--text4);transition:color var(--transition)}
+.mobile-nav-btn.active .mnb-icon,.mobile-nav-btn.active .mnb-label{color:var(--green)}
+.mobile-nav-btn.active .mnb-label{font-weight:500}
+.fab{position:fixed;bottom:80px;right:20px;width:52px;height:52px;border-radius:50%;background:var(--green);color:#fff;border:none;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(45,106,63,0.35);z-index:39;transition:all var(--transition);font-size:22px}
+.fab:hover{background:var(--green2);transform:scale(1.05)}
+.fab:active{transform:scale(0.95)}
+@media(max-width:768px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:70;width:260px;transform:translateX(-260px);box-shadow:var(--shadow2)}
+  .topbar{display:none}
+  .mobile-header{display:flex}
+  .mobile-nav{display:block}
+  .fab{display:flex}
+  .main{height:calc(100vh - 56px);padding-bottom:70px}
+  .main-inner{padding:16px}
+  .stats-row{grid-template-columns:1fr 1fr;gap:10px}
+  .dash-grid{grid-template-columns:1fr}
+  .stat-value{font-size:24px}
+  .fab{bottom:calc(60px + env(safe-area-inset-bottom))}
+  .chat-page-wrap{height:calc(100vh - 220px)}
+}
+@media(max-width:420px){
+  .stats-row{grid-template-columns:1fr 1fr;gap:8px}
+  .stat-card{padding:14px}
+  .main-inner{padding:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+            <path d="M12 22V12"/><path d="M12 12C12 12 8 8.5 4 9c0 5 4 9 8 9s8-4 8-9c-4-.5-8 3-8 3z"/>
+          </svg>
+        </div>
+        <div class="logo-text">Eco<em>Track</em></div>
+      </div>
+      <div class="logo-sub">Carbon footprint tracker</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-btn active" onclick="showPage('dashboard',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <div class="nav-section-label">Manage</div>
+      <button class="nav-btn" onclick="showPage('logs',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Activity Logs
+        <span class="nav-count" id="logCount">0</span>
+      </button>
+      <button class="nav-btn" onclick="showPage('goals',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        Goals
+        <span class="nav-count" id="goalCount">0</span>
+      </button>
+      <button class="nav-btn" onclick="showPage('users',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Users
+        <span class="nav-count" id="userCount">0</span>
+      </button>
+      <div class="nav-section-label">AI Assistant</div>
+      <button class="nav-btn" onclick="showPage('chat',this)" style="background:linear-gradient(135deg,var(--green4),var(--green3));border:1px solid var(--green3)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        EcoAI Chat
+        <span style="margin-left:auto;font-size:9px;background:var(--green);color:#fff;padding:2px 7px;border-radius:99px;font-weight:600">AI</span>
+      </button>
+    </nav>
+    <div class="sidebar-user" onclick="showPage('users',null)">
+      <div class="sidebar-user-inner">
+        <div class="s-avatar" id="sAvatar">?</div>
+        <div>
+          <div class="s-name" id="sName">No user selected</div>
+          <div class="s-email" id="sEmail">Select a user to start</div>
+          <div class="s-change">Tap to switch →</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MOBILE HEADER -->
+  <header class="mobile-header">
+    <div class="mobile-logo">Eco<em>Track</em></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="theme-btn" onclick="toggleTheme()">
+        <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="hamburger" onclick="toggleSidebar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-overlay" id="mobileOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- TOPBAR -->
+  <header class="topbar" id="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="openLogModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Log activity
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('chat',null)">Ask EcoAI 🌿</button>
+      <div class="view-toggle">
+        <button class="vt-btn" id="vtPhone" onclick="setView('phone')" title="Phone view">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </button>
+        <button class="vt-btn active" id="vtLaptop" onclick="setView('laptop')" title="Laptop view">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M0 22h24"/></svg>
+        </button>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()">
+        <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main" id="mainEl">
+    <div class="main-inner">
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div class="stats-row anim-up">
+          <div class="stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d6a3f" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
+            <div class="stat-label">Today</div>
+            <div class="stat-value" id="statToday">0</div>
+            <div class="stat-unit">kg CO₂</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d6a3f" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <div class="stat-label">This month</div>
+            <div class="stat-value" id="statMonth">0</div>
+            <div class="stat-unit">kg CO₂</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d6a3f" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="stat-label">Daily avg</div>
+            <div class="stat-value" id="statAvg">0</div>
+            <div class="stat-unit">kg CO₂</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2d6a3f" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
+            <div class="stat-label">Total logs</div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-unit">entries</div>
+          </div>
+        </div>
+        <div id="coachWrap" class="anim-up"></div>
+        <div class="dash-grid anim-up">
+          <div class="dash-card">
+            <div class="dash-card-title">Category breakdown</div>
+            <div id="catBreakdown"><div style="color:var(--text3);font-size:13px;font-weight:300">Log activities to see your breakdown</div></div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-title">Last 7 days (kg CO₂)</div>
+            <div class="chart-wrap" id="weekChart"></div>
+          </div>
+        </div>
+        <div class="anim-up">
+          <div class="section-head">
+            <div class="section-title">Recent activity</div>
+            <button class="btn btn-ghost btn-sm" onclick="showPage('logs',document.querySelectorAll('.nav-btn')[1])">View all</button>
+          </div>
+          <div class="card">
+            <div class="table-scroll">
+              <table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>CO₂</th></tr></thead>
+              <tbody id="recentBody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div id="page-logs" class="page">
+        <div class="section-head anim-up">
+          <div class="filter-row" id="logFilters">
+            <button class="pill active" onclick="filterLogs('all',this)">All</button>
+            <button class="pill" onclick="filterLogs('transport',this)">Transport</button>
+            <button class="pill" onclick="filterLogs('food',this)">Food</button>
+            <button class="pill" onclick="filterLogs('energy',this)">Energy</button>
+            <button class="pill" onclick="filterLogs('shopping',this)">Shopping</button>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openLogModal()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New log
+          </button>
+        </div>
+        <div class="card anim-up"><div class="table-scroll"><table>
+          <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>CO₂ (kg)</th><th>Actions</th></tr></thead>
+          <tbody id="logsBody"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- GOALS -->
+      <div id="page-goals" class="page">
+        <div class="section-head anim-up">
+          <div class="section-title">Your goals</div>
+          <button class="btn btn-primary btn-sm" onclick="openGoalModal()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New goal
+          </button>
+        </div>
+        <div class="card anim-up"><div class="table-scroll"><table>
+          <thead><tr><th>Title</th><th>Category</th><th>Target / day</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="goalsBody"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- USERS -->
+      <div id="page-users" class="page">
+        <div class="section-head anim-up">
+          <div class="section-title">All users</div>
+          <button class="btn btn-primary btn-sm" onclick="openUserModal()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New user
+          </button>
+        </div>
+        <div class="card anim-up"><div class="table-scroll"><table>
+          <thead><tr><th>Name</th><th>Email</th><th>City</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table></div></div>
+      </div>
+
+      <!-- ═══ ECOAI CHAT PAGE ═══ -->
+      <div id="page-chat" class="page">
+        <div class="section-head anim-up">
+          <div>
+            <div class="section-title">EcoAI — Intelligent Assistant</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:3px">Powered by AI · Knows your real carbon data · Ask anything</div>
+          </div>
+        </div>
+        <div class="chat-page-wrap anim-up">
+          <div class="chat-header">
+            <div class="chat-header-avatar">🌿</div>
+            <div>
+              <div class="chat-header-name">EcoAI Assistant</div>
+              <div class="chat-header-sub" id="chatStatus">Ready — ask me about your carbon footprint</div>
+            </div>
+            <button class="chat-header-clear" onclick="clearChat()">Clear chat</button>
+          </div>
+          <div class="chat-msgs" id="chatMsgs"></div>
+          <div class="chat-suggestions" id="chatSuggs"></div>
+          <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask EcoAI anything… e.g. How am I doing today?" onkeydown="if(event.key==='Enter'){sendChat()}"/>
+            <button class="chat-send-btn" id="chatSendBtn" onclick="sendChat()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <button class="mobile-nav-btn active" onclick="showPage('dashboard',this)">
+      <svg class="mnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="mnb-label">Home</span>
+    </button>
+    <button class="mobile-nav-btn" onclick="showPage('logs',this)">
+      <svg class="mnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+      <span class="mnb-label">Logs</span>
+    </button>
+    <button class="mobile-nav-btn" onclick="showPage('chat',this)">
+      <svg class="mnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="mnb-label">EcoAI</span>
+    </button>
+    <button class="mobile-nav-btn" onclick="showPage('goals',this)">
+      <svg class="mnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <span class="mnb-label">Goals</span>
+    </button>
+    <button class="mobile-nav-btn" onclick="showPage('users',this)">
+      <svg class="mnb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span class="mnb-label">Users</span>
+    </button>
+  </div>
+</nav>
+
+<button class="fab" onclick="openLogModal()">+</button>
+
+<!-- MODALS -->
+<div class="overlay" id="logModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="logModalTitle">New activity log</div>
+    <input type="hidden" id="logId"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-input" id="logCategory">
+          <option value="transport">🚗 Transport</option>
+          <option value="food">🥗 Food</option>
+          <option value="energy">⚡ Energy</option>
+          <option value="shopping">🛍 Shopping</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-input" id="logDate"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input type="text" class="form-input" id="logDesc" placeholder="e.g. Drove 20km to work"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">CO₂ amount (kg)</label>
+      <input type="number" class="form-input" id="logCarbon" step="0.1" min="0" placeholder="e.g. 3.2"/>
+      <div class="form-hint">Transport: ~0.12kg/km · Food: 0.5–6kg/meal · Energy: ~0.5kg/kWh</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('logModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLog()">Save log</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="goalModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="goalModalTitle">New goal</div>
+    <input type="hidden" id="goalId"/>
+    <div class="form-group">
+      <label class="form-label">Goal title</label>
+      <input type="text" class="form-input" id="goalTitle" placeholder="e.g. Keep transport under 2kg daily"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-input" id="goalCategory">
+          <option value="">All categories</option>
+          <option value="transport">Transport</option>
+          <option value="food">Food</option>
+          <option value="energy">Energy</option>
+          <option value="shopping">Shopping</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target (kg / day)</label>
+        <input type="number" class="form-input" id="goalTarget" step="0.1" min="0" placeholder="e.g. 5.0"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('goalModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGoal()">Save goal</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="userModalTitle">New user</div>
+    <input type="hidden" id="userId"/>
+    <div class="form-group">
+      <label class="form-label">Full name</label>
+      <input type="text" class="form-input" id="userName" placeholder="e.g. Aisha Kamau"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email address</label>
+      <input type="email" class="form-input" id="userEmail" placeholder="e.g. aisha@example.com"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">City</label>
+      <input type="text" class="form-input" id="userCity" placeholder="e.g. Astana"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('userModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser()">Save user</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="confirmTitle">Are you sure?</div>
+    <p style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:4px" id="confirmText"></p>
+    <p style="font-size:12px;color:var(--text3)" id="confirmSub"></p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmBtn">Delete</button>
+    </div>
+  </div>
+</div>
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+<script>
+const API='http://localhost:8000';
+const S={users:[],logs:[],goals:[],currentUser:null,logFilter:'all'};
+
+window.addEventListener('DOMContentLoaded',async()=>{
+  document.getElementById('logDate').value=today();
+  loadLocal();
+  const remote=await api('GET','/users/');
+  if(remote){S.users=remote;if(S.users.length)await selectUser(S.users.find(u=>u.id===S.currentUser?.id)||S.users[0]);}
+  renderAll();
+  document.getElementById('mainEl').addEventListener('scroll',e=>{
+    document.getElementById('topbar').classList.toggle('scrolled',e.target.scrollTop>4);
+  });
+  initChat();
+});
+
+async function api(method,path,body){
+  try{
+    const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+    if(r.status===204)return true;
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||'Error');
+    return d;
+  }catch{return null;}
+}
+function saveLocal(){localStorage.setItem('et2',JSON.stringify({users:S.users,logs:S.logs,goals:S.goals,uid:S.currentUser?.id}));}
+function loadLocal(){
+  const d=JSON.parse(localStorage.getItem('et2')||'{}');
+  S.users=d.users||[];S.logs=d.logs||[];S.goals=d.goals||[];
+  S.currentUser=S.users.find(u=>u.id===d.uid)||S.users[0]||null;
+}
+
+// USERS
+function openUserModal(u){
+  document.getElementById('userModalTitle').textContent=u?'Edit user':'New user';
+  document.getElementById('userId').value=u?.id||'';
+  document.getElementById('userName').value=u?.name||'';
+  document.getElementById('userEmail').value=u?.email||'';
+  document.getElementById('userCity').value=u?.city||'';
+  openModal('userModal');
+}
+async function saveUser(){
+  const id=document.getElementById('userId').value;
+  const body={name:$v('userName'),email:$v('userEmail'),city:$v('userCity')};
+  if(!body.name||!body.email){toast('Name and email required','error');return;}
+  if(id){
+    const res=await api('PUT',`/users/${id}`,{name:body.name,city:body.city});
+    const i=S.users.findIndex(u=>u.id==id);
+    if(res&&i>-1)S.users[i]=res;else if(i>-1)Object.assign(S.users[i],body);
+    if(S.currentUser?.id==id)S.currentUser=S.users[i];
+    toast('User updated ✓','success');
+  }else{
+    const res=await api('POST','/users/',body);
+    if(res)S.users.push(res);else S.users.push({...body,id:Date.now(),created_at:new Date().toISOString()});
+    toast('User created! 🎉','success');
+  }
+  saveLocal();renderUsers();updateSidebar();closeModal('userModal');
+}
+function confirmDeleteUser(id){
+  const u=S.users.find(x=>x.id==id);
+  confirm2(`Delete "${u?.name}"?`,'All their logs and goals will also be removed.',async()=>{
+    await api('DELETE',`/users/${id}`);
+    S.users=S.users.filter(u=>u.id!=id);
+    if(S.currentUser?.id==id){S.currentUser=S.users[0]||null;S.logs=[];S.goals=[];if(S.currentUser)await selectUser(S.currentUser);}
+    saveLocal();renderAll();toast('User deleted','error');
+  });
+}
+async function selectUser(u){
+  S.currentUser=u;
+  const[logs,goals]=await Promise.all([api('GET',`/users/${u.id}/logs/`),api('GET',`/users/${u.id}/goals/`)]);
+  if(logs)S.logs=logs;if(goals)S.goals=goals;
+  saveLocal();updateSidebar();renderAll();
+}
+function renderUsers(){
+  const b=document.getElementById('usersBody');
+  if(!S.users.length){b.innerHTML=emptyRow(5,'No users yet','Create your first user to start tracking');return;}
+  b.innerHTML=S.users.map(u=>`<tr>
+    <td class="td-main"><div style="display:flex;align-items:center;gap:9px"><div style="width:28px;height:28px;border-radius:50%;background:var(--green3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--green)">${u.name.slice(0,2).toUpperCase()}</div>${u.name}</div></td>
+    <td>${u.email}</td><td>${u.city||'—'}</td><td>${fmtDate(u.created_at)}</td>
+    <td><div class="action-group">
+      <button class="btn btn-ghost btn-sm" onclick="selectUser(S.users.find(x=>x.id==${u.id}));showPage('dashboard',document.querySelector('.nav-btn'))">Track</button>
+      <button class="btn btn-ghost btn-sm" onclick="openUserModal(S.users.find(x=>x.id==${u.id}))">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDeleteUser(${u.id})">Delete</button>
+    </div></td></tr>`).join('');
+}
+
+// LOGS
+function openLogModal(l){
+  if(!S.currentUser){toast('Select a user first','error');showPage('users',null);return;}
+  document.getElementById('logModalTitle').textContent=l?'Edit log':'New activity log';
+  document.getElementById('logId').value=l?.id||'';
+  document.getElementById('logCategory').value=l?.category||'transport';
+  document.getElementById('logDate').value=l?.date||today();
+  document.getElementById('logDesc').value=l?.description||'';
+  document.getElementById('logCarbon').value=l?.carbon_kg||'';
+  openModal('logModal');
+}
+async function saveLog(){
+  const id=document.getElementById('logId').value;
+  const body={category:$v('logCategory'),date:$v('logDate'),description:$v('logDesc'),carbon_kg:parseFloat($v('logCarbon'))};
+  if(!body.description||isNaN(body.carbon_kg)){toast('Please fill all fields','error');return;}
+  if(id){
+    const res=await api('PUT',`/logs/${id}`,body);
+    const i=S.logs.findIndex(l=>l.id==id);
+    if(res&&i>-1)S.logs[i]=res;else if(i>-1)Object.assign(S.logs[i],body);
+    toast('Log updated ✓','success');
+  }else{
+    const res=await api('POST',`/users/${S.currentUser.id}/logs/`,body);
+    if(res)S.logs.unshift(res);else S.logs.unshift({...body,id:Date.now(),user_id:S.currentUser.id,created_at:new Date().toISOString()});
+    toast('Activity logged! 🌱','success');
+  }
+  saveLocal();renderLogs();renderDashboard();closeModal('logModal');
+}
+function confirmDeleteLog(id){
+  confirm2('Delete this log?','This carbon record will be permanently removed.',async()=>{
+    await api('DELETE',`/logs/${id}`);
+    S.logs=S.logs.filter(l=>l.id!=id);
+    saveLocal();renderLogs();renderDashboard();toast('Log deleted','error');
+  });
+}
+function filterLogs(cat,el){
+  S.logFilter=cat;
+  document.querySelectorAll('#logFilters .pill').forEach(p=>p.classList.remove('active'));
+  if(el)el.classList.add('active');renderLogs();
+}
+function renderLogs(){
+  const rows=S.logFilter==='all'?S.logs:S.logs.filter(l=>l.category===S.logFilter);
+  const b=document.getElementById('logsBody');
+  if(!rows.length){b.innerHTML=emptyRow(5,'No logs here','Add your first activity to start tracking');return;}
+  b.innerHTML=rows.map(l=>`<tr>
+    <td style="white-space:nowrap">${l.date}</td>
+    <td class="td-main">${l.description}</td>
+    <td><span class="badge badge-${l.category}">${l.category}</span></td>
+    <td><strong style="color:var(--green);font-family:'Fraunces',serif;font-size:15px">${Number(l.carbon_kg).toFixed(1)}</strong></td>
+    <td><div class="action-group">
+      <button class="btn btn-ghost btn-sm" onclick="openLogModal(S.logs.find(x=>x.id==${l.id}))">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDeleteLog(${l.id})">Delete</button>
+    </div></td></tr>`).join('');
+  document.getElementById('logCount').textContent=S.logs.length;
+}
+
+// GOALS
+function openGoalModal(g){
+  if(!S.currentUser){toast('Select a user first','error');showPage('users',null);return;}
+  document.getElementById('goalModalTitle').textContent=g?'Edit goal':'New goal';
+  document.getElementById('goalId').value=g?.id||'';
+  document.getElementById('goalTitle').value=g?.title||'';
+  document.getElementById('goalCategory').value=g?.category||'';
+  document.getElementById('goalTarget').value=g?.target_kg||'';
+  openModal('goalModal');
+}
+async function saveGoal(){
+  const id=document.getElementById('goalId').value;
+  const body={title:$v('goalTitle'),category:$v('goalCategory')||null,target_kg:parseFloat($v('goalTarget'))};
+  if(!body.title||isNaN(body.target_kg)){toast('Please fill all fields','error');return;}
+  if(id){
+    const res=await api('PUT',`/goals/${id}`,body);
+    const i=S.goals.findIndex(g=>g.id==id);
+    if(res&&i>-1)S.goals[i]=res;else if(i>-1)Object.assign(S.goals[i],body);
+    toast('Goal updated ✓','success');
+  }else{
+    const res=await api('POST',`/users/${S.currentUser.id}/goals/`,body);
+    if(res)S.goals.push(res);else S.goals.push({...body,id:Date.now(),user_id:S.currentUser.id,is_active:true,created_at:new Date().toISOString()});
+    toast('Goal set! 🎯','success');
+  }
+  saveLocal();renderGoals();closeModal('goalModal');
+}
+function confirmDeleteGoal(id){
+  confirm2('Delete this goal?','Your progress tracking for this goal will be lost.',async()=>{
+    await api('DELETE',`/goals/${id}`);
+    S.goals=S.goals.filter(g=>g.id!=id);
+    saveLocal();renderGoals();toast('Goal deleted','error');
+  });
+}
+async function toggleGoal(id){
+  const g=S.goals.find(x=>x.id==id);if(!g)return;
+  g.is_active=!g.is_active;
+  await api('PUT',`/goals/${id}`,{is_active:g.is_active});
+  saveLocal();renderGoals();toast(g.is_active?'Goal activated ✓':'Goal paused','success');
+}
+function renderGoals(){
+  const b=document.getElementById('goalsBody');
+  if(!S.goals.length){b.innerHTML=emptyRow(5,'No goals yet','Set a goal to track your carbon reduction progress');return;}
+  b.innerHTML=S.goals.map(g=>`<tr>
+    <td class="td-main">${g.title}</td>
+    <td>${g.category?`<span class="badge badge-${g.category}">${g.category}</span>`:'<span style="color:var(--text3);font-size:12px">All</span>'}</td>
+    <td><strong style="color:var(--green);font-family:'Fraunces',serif">${Number(g.target_kg).toFixed(1)}</strong> kg</td>
+    <td><span class="badge ${g.is_active?'badge-active':'badge-inactive'}">${g.is_active?'Active':'Paused'}</span></td>
+    <td><div class="action-group">
+      <button class="btn btn-amber btn-sm" onclick="toggleGoal(${g.id})">${g.is_active?'Pause':'Activate'}</button>
+      <button class="btn btn-ghost btn-sm" onclick="openGoalModal(S.goals.find(x=>x.id==${g.id}))">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDeleteGoal(${g.id})">Delete</button>
+    </div></td></tr>`).join('');
+  document.getElementById('goalCount').textContent=S.goals.length;
+}
+
+// DASHBOARD
+function renderDashboard(){
+  const t=today(),mo=t.slice(0,7);
+  const todayKg=S.logs.filter(l=>l.date===t).reduce((s,l)=>s+Number(l.carbon_kg),0);
+  const moKg=S.logs.filter(l=>l.date?.startsWith(mo)).reduce((s,l)=>s+Number(l.carbon_kg),0);
+  const days={};S.logs.forEach(l=>{days[l.date]=(days[l.date]||0)+Number(l.carbon_kg)});
+  const dv=Object.values(days);
+  const avg=dv.length?dv.reduce((a,b)=>a+b,0)/dv.length:0;
+  document.getElementById('statToday').textContent=todayKg.toFixed(1);
+  document.getElementById('statMonth').textContent=moKg.toFixed(1);
+  document.getElementById('statAvg').textContent=avg.toFixed(1);
+  document.getElementById('statTotal').textContent=S.logs.length;
+  const cats={transport:0,food:0,energy:0,shopping:0};
+  const total=S.logs.reduce((s,l)=>{cats[l.category]=(cats[l.category]||0)+Number(l.carbon_kg);return s+Number(l.carbon_kg)},0);
+  const colors={transport:'#c47c2b',food:'#2d6a3f',energy:'#2563eb',shopping:'#6d28d9'};
+  document.getElementById('catBreakdown').innerHTML=Object.entries(cats).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a)
+    .map(([cat,val])=>`<div class="prog-row"><div class="prog-dot" style="background:${colors[cat]}"></div><div class="prog-label">${cat}</div><div class="prog-track"><div class="prog-fill" style="width:${total?(val/total*100).toFixed(0):0}%;background:${colors[cat]}"></div></div><div class="prog-val">${val.toFixed(1)}kg</div></div>`).join('')||'<div style="color:var(--text3);font-size:13px;font-weight:300">Log activities to see your breakdown</div>';
+  const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);week.push(d.toISOString().split('T')[0]);}
+  const wv=week.map(d=>S.logs.filter(l=>l.date===d).reduce((s,l)=>s+Number(l.carbon_kg),0));
+  const mx=Math.max(...wv,0.1);
+  document.getElementById('weekChart').innerHTML=wv.map((v,i)=>`<div class="bar-col${i===6?' today':''}"><div class="bar-outer"><div class="bar-inner" style="height:${(v/mx*68).toFixed(0)}px;background:${i===6?'var(--green)':'var(--green3)'}"></div></div><div class="bar-day">${['M','T','W','T','F','S','S'][i]}</div></div>`).join('');
+  renderCoach();
+  const rb=document.getElementById('recentBody');
+  const recent=[...S.logs].sort((a,b)=>b.date?.localeCompare(a.date)).slice(0,5);
+  rb.innerHTML=recent.length?recent.map(l=>`<tr><td style="white-space:nowrap">${l.date}</td><td class="td-main">${l.description}</td><td><span class="badge badge-${l.category}">${l.category}</span></td><td><strong style="color:var(--green);font-family:'Fraunces',serif">${Number(l.carbon_kg).toFixed(1)}</strong></td></tr>`).join(''):emptyRow(4,'No logs yet','Start by logging your first activity!');
+}
+
+// ECOCOACH BANNER
+let coachCache=null,coachCacheKey='';
+function renderCoach(){
+  const wrap=document.getElementById('coachWrap');
+  if(!S.logs.length){wrap.innerHTML=`<div class="coach-banner neutral"><div class="coach-icon">🌱</div><div class="coach-body"><div class="coach-label">EcoCoach</div><div class="coach-headline">Ready to start your journey?</div><div class="coach-text">Log your first activities and I'll analyse your carbon footprint. You can also <a href="#" onclick="showPage('chat',null);return false;" style="color:var(--green);font-weight:500">chat with EcoAI</a> for tips!</div></div></div>`;return;}
+  const cacheKey=S.logs.map(l=>`${l.date}:${l.carbon_kg}:${l.category}`).join('|');
+  if(cacheKey===coachCacheKey&&coachCache){wrap.innerHTML=coachCache;return;}
+  const t=today();
+  const days={};S.logs.forEach(l=>{days[l.date]=(days[l.date]||0)+Number(l.carbon_kg)});
+  const dayVals=Object.entries(days).sort(([a],[b])=>a.localeCompare(b));
+  const avg=dayVals.length?dayVals.reduce((s,[,v])=>s+v,0)/dayVals.length:0;
+  const todayKg=S.logs.filter(l=>l.date===t).reduce((s,l)=>s+Number(l.carbon_kg),0);
+  const trend=dayVals.length>=2?dayVals[dayVals.length-1][1]-dayVals[0][1]:0;
+  const cats={};S.logs.forEach(l=>{cats[l.category]=(cats[l.category]||0)+Number(l.carbon_kg)});
+  const topCat=Object.entries(cats).sort(([,a],[,b])=>b-a)[0]?.[0]||'general';
+  let status,icon,headline,message,tip,score;
+  if(avg<5){status='good';icon='🌟';score=9;headline="Outstanding! You're a climate hero";message=`Your daily average of ${avg.toFixed(1)}kg CO₂ is well below the 7kg sustainable target. Keep it up!`;tip=`Share your ${topCat} habits — your approach is clearly working.`;}
+  else if(avg<8){status='good';icon='🌱';score=7;headline="You're on the right track!";message=`At ${avg.toFixed(1)}kg/day you're near the sustainable target. ${trend<0?'Your trend is improving!':'Stay consistent and push under 7kg.'}`;tip=`Your biggest category is ${topCat} — small changes there will help.`;}
+  else if(avg<13){status='warn';icon='⚠️';score=5;headline="Time to tighten things up";message=`Your daily average of ${avg.toFixed(1)}kg is above the 7kg sustainable target. ${trend>0?'Your footprint is trending upward — time to act.':'The good news: your trend is improving.'}`;tip=`Cut ${topCat} emissions first — that's where most of your CO₂ comes from.`;}
+  else{status='bad';icon='🔴';score=3;headline="Your footprint is high!";message=`At ${avg.toFixed(1)}kg/day you're above the global average of 13kg. Your ${topCat} category is the biggest issue.`;tip=`Start by halving one ${topCat} activity per week — one swap per day makes a real difference.`;}
+  const pc={good:{filled:'#4ade80',empty:'#dcfce7'},warn:{filled:'#fbbf24',empty:'#fef3c7'},bad:{filled:'#fb923c',empty:'#ffedd5'}}[status];
+  const pips=Array.from({length:10},(_,i)=>`<div class="coach-pip" style="background:${i<score?pc.filled:pc.empty}"></div>`).join('');
+  const labels={good:'🌿 EcoCoach — Great work!',warn:'⚡ EcoCoach — Heads up',bad:'🔴 EcoCoach — Action needed'};
+  const html=`<div class="coach-banner ${status}"><div class="coach-icon">${icon}</div><div class="coach-body"><div class="coach-label">${labels[status]}</div><div class="coach-headline">${headline}</div><div class="coach-text">${message}</div><div class="coach-text" style="margin-top:6px;font-style:italic;opacity:0.85">💡 ${tip}</div><div class="coach-text" style="margin-top:8px"><a href="#" onclick="showPage('chat',null);return false;" style="color:inherit;font-weight:500;text-decoration:underline">Ask EcoAI a question →</a></div><div class="coach-score">${pips}<span class="coach-score-label" style="color:${pc.filled}">${score}/10 eco score</span></div></div><button class="coach-refresh" onclick="coachCache=null;coachCacheKey='';renderCoach()" title="Refresh"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-5"/></svg></button></div>`;
+  coachCache=html;coachCacheKey=cacheKey;wrap.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ECOAI CHAT — Fully working, data-aware, no API needed
+// ═══════════════════════════════════════════════════════════════
+let chatHistory=[];
+let chatReady=false;
+
+const SUGGESTIONS=[
+  "How am I doing today?",
+  "What's my biggest CO₂ source?",
+  "Give me 3 tips to reduce my footprint",
+  "Am I on track with my goals?",
+  "What's my daily average?",
+  "Which day was my best this week?",
+  "How do I compare to the global average?",
+  "How can I reduce transport emissions?",
+  "What should I focus on to improve?",
+  "How much CO₂ did I produce this month?",
+];
+
+function getStats(){
+  const t=today(),mo=t.slice(0,7);
+  const todayKg=S.logs.filter(l=>l.date===t).reduce((s,l)=>s+Number(l.carbon_kg),0);
+  const moKg=S.logs.filter(l=>l.date?.startsWith(mo)).reduce((s,l)=>s+Number(l.carbon_kg),0);
+  const days={};S.logs.forEach(l=>{days[l.date]=(days[l.date]||0)+Number(l.carbon_kg)});
+  const dv=Object.values(days);
+  const avg=dv.length?dv.reduce((a,b)=>a+b,0)/dv.length:0;
+  const cats={transport:0,food:0,energy:0,shopping:0};
+  S.logs.forEach(l=>{cats[l.category]=(cats[l.category]||0)+Number(l.carbon_kg)});
+  const topCat=Object.entries(cats).sort(([,a],[,b])=>b-a)[0];
+  const bestDay=Object.entries(days).sort(([,a],[,b])=>a-b)[0];
+  const worstDay=Object.entries(days).sort(([,a],[,b])=>b-a)[0];
+  return{t,mo,todayKg,moKg,avg,cats,topCat,days,dv,bestDay,worstDay,name:S.currentUser?.name?.split(' ')[0]||'there'};
+}
+
+function smartAnswer(q){
+  const lq=q.toLowerCase();
+  const{t,mo,todayKg,moKg,avg,cats,topCat,days,dv,bestDay,worstDay,name}=getStats();
+  if(!S.currentUser)return"Please select a user first! Go to the Users page and click Track next to your name — then I can give you personalised insights based on your real data.";
+  if(S.logs.length===0)return`Hi ${name}! You haven't logged any activities yet. Head to Activity Logs and add your first entry — once you have some data I can give you really specific advice about your carbon footprint!`;
+
+  // Today / how are you doing
+  if(lq.match(/today|doing|so far|right now/)){
+    const status=todayKg===0?'No logs yet today':`${todayKg.toFixed(1)} kg CO₂`;
+    const rating=todayKg===0?'Start logging your day!':(todayKg<7?'🟢 You\'re under the 7kg target — great job!':(todayKg<13?'🟡 Above target — try to cut back this afternoon.':'🔴 High day — what happened? Consider an eco swap!'));
+    return`Today so far: ${status}.\n${rating}\n\nYour daily average is ${avg.toFixed(1)} kg, so ${todayKg<avg?`today is better than usual for you! 🌟`:`today is above your usual average.`}`;
+  }
+  // Biggest source
+  if(lq.match(/biggest|most|top|source|worst category|highest/)){
+    if(!topCat)return"Log some activities first and I'll show you where most of your CO₂ is coming from!";
+    const pct=((topCat[1]/S.logs.reduce((s,l)=>s+Number(l.carbon_kg),0))*100).toFixed(0);
+    return`Your biggest CO₂ source is **${topCat[0]}** at ${topCat[1].toFixed(1)} kg total — that's ${pct}% of all your emissions, ${name}.\n\nHere's what you can do: ${topCat[0]==='transport'?'Try swapping one car trip per day for walking, cycling, or public transport.':(topCat[0]==='food'?'Replace one beef meal per week with plant-based — saves up to 3 kg per meal.':(topCat[0]==='energy'?'Turn off AC when leaving and switch to LED bulbs.':`Buy second-hand instead of new where possible.`))}`;
+  }
+  // Daily average
+  if(lq.match(/average|avg|daily/)){
+    const status=avg<7?'✅ below the 7kg sustainable target':(avg<13?'⚠️ above the 7kg target but below the 13kg global average':'🔴 above the global average of 13kg');
+    return`Your daily average is **${avg.toFixed(1)} kg CO₂**, ${name}.\n\nThat puts you ${status}.\n\nThe global average is 13 kg/day. The sustainable target is under 7 kg. ${avg<7?'You\'re already there — amazing work!':'To hit the target, focus on reducing your '+((topCat&&topCat[0])||'biggest')+ ' category.'}`;
+  }
+  // Monthly
+  if(lq.match(/month|monthly/)){
+    const daysElapsed=new Date().getDate();
+    return`This month you've produced **${moKg.toFixed(1)} kg CO₂** so far, ${name}.\n\nThat's an average of ${(moKg/daysElapsed).toFixed(1)} kg/day this month across ${daysElapsed} days. ${moKg/daysElapsed<7?'You\'re tracking below the 7kg/day target this month — keep it up! 🌟':'Try to bring that daily average under 7 kg.'}`;
+  }
+  // Goals
+  if(lq.match(/goal|target|track|on track/)){
+    const active=S.goals.filter(g=>g.is_active);
+    if(!active.length)return`You don't have any active goals yet, ${name}! Go to the Goals page and set a daily CO₂ target. It's one of the best ways to stay motivated. I'd suggest starting with a goal of under ${avg<10?Math.max(avg-1,5).toFixed(0):'10'} kg/day.`;
+    const results=active.map(g=>{
+      const relevant=g.category?cats[g.category]||0:S.logs.filter(l=>l.date===t).reduce((s,l)=>s+Number(l.carbon_kg),0);
+      const hit=relevant<=g.target_kg;
+      return`${hit?'✅':'⚠️'} "${g.title}": target ${g.target_kg} kg/day — ${hit?'ON TRACK':'needs attention'}`;
+    });
+    return`Here's your goals check-in, ${name}:\n\n${results.join('\n')}\n\nYour current daily average is ${avg.toFixed(1)} kg/day.`;
+  }
+  // Tips / reduce
+  if(lq.match(/tip|reduce|improve|help|suggest|advice|how can|what should|lower/)){
+    const cat=topCat?.[0]||'transport';
+    const tips={
+      transport:['Walk or cycle for trips under 3km — saves ~0.5 kg CO₂ per trip','Take public transport instead of driving 3x per week — saves ~6 kg/week','Combine multiple errands into one trip instead of separate journeys'],
+      food:['Replace one beef meal per week with chicken or lentils — saves up to 3 kg','Reduce food waste — rotting food in landfill produces methane, a strong greenhouse gas','Choose locally grown produce when possible — less transport = less CO₂'],
+      energy:['Turn off AC when leaving a room — saves ~0.8 kg per hour','Switch to LED bulbs throughout your home — saves up to 40kg CO₂/year','Wash clothes in cold water — 90% of washing machine energy is for heating water'],
+      shopping:['Buy second-hand clothing — saves ~8 kg CO₂ per item vs buying new','Repair before replacing — extending product life is one of the best eco moves','Choose products with minimal packaging and fewer air-shipped items'],
+    };
+    const catTips=tips[cat]||tips.transport;
+    return`Here are 3 personalised tips for you, ${name} — based on your ${cat} being your biggest category:\n\n1. ${catTips[0]}\n2. ${catTips[1]}\n3. ${catTips[2]}\n\nYour daily average is ${avg.toFixed(1)} kg. If you applied even one of these you could cut it by 1-3 kg/day!`;
+  }
+  // Best day
+  if(lq.match(/best|lowest|record|least/)){
+    if(!bestDay)return"Log some activities across multiple days and I'll tell you your best day!";
+    return`Your best day was **${bestDay[0]}** with only **${bestDay[1].toFixed(1)} kg CO₂**, ${name}! 🌟\n\nThat's the kind of day to aim for every day. What did you do differently? Try to make that a regular habit!`;
+  }
+  // Worst day
+  if(lq.match(/worst|highest day|bad day/)){
+    if(!worstDay)return"Log some activities across multiple days and I'll tell you your worst day!";
+    return`Your highest CO₂ day was **${worstDay[0]}** with **${worstDay[1].toFixed(1)} kg CO₂**, ${name}.\n\nLook back at what you logged that day — that's the pattern to avoid. You've had better days, so you know it's possible!`;
+  }
+  // Compare global
+  if(lq.match(/global|world|compare|average person|everyone/)){
+    return`The global average is **13 kg CO₂/day** per person. The sustainable target is under **7 kg/day**.\n\nYour average: **${avg.toFixed(1)} kg/day**, ${name}.\n\n${avg<7?'🌟 You are already below the sustainable target — you are in the top eco performers globally!':avg<13?'👍 You are below the global average but above the 7kg sustainable target. You\'re doing better than most people — keep pushing!':'⚠️ You are above the global average. Focus on reducing your '+((topCat&&topCat[0])||'biggest')+' category to make the biggest impact.'}`;
+  }
+  // Transport specific
+  if(lq.match(/transport|car|drive|bus|travel|commute/)){
+    const tkg=cats.transport||0;
+    return`Your total transport emissions: **${tkg.toFixed(1)} kg CO₂**, ${name}.\n\nTransport tips:\n• Walk or cycle for short trips (under 3km) — 0 kg CO₂\n• Take the bus instead of a car — saves ~75% of emissions per km\n• Combine trips — one long trip is far better than 3 short ones\n• If you must drive, smooth acceleration saves ~15% fuel\n\nEven one car-free day per week adds up to big savings over a year!`;
+  }
+  // Food specific
+  if(lq.match(/food|eat|meal|diet|beef|meat/)){
+    const fkg=cats.food||0;
+    return`Your total food emissions: **${fkg.toFixed(1)} kg CO₂**, ${name}.\n\nFood CO₂ facts:\n• Beef: ~3.5–5 kg CO₂ per meal 🥩\n• Chicken: ~1–1.5 kg CO₂ per meal 🍗\n• Plant-based: ~0.5–1 kg CO₂ per meal 🥗\n\nOne simple swap: replace 2 beef meals per week with chicken or plant-based. That alone saves ~6 kg CO₂/week — over 300 kg per year!`;
+  }
+  // Energy specific
+  if(lq.match(/energy|electricity|power|ac|air con|heating|light/)){
+    const ekg=cats.energy||0;
+    return`Your total energy emissions: **${ekg.toFixed(1)} kg CO₂**, ${name}.\n\nEnergy savings:\n• Turn off AC when not in room: saves ~0.8 kg/hour\n• Switch to LED bulbs: saves up to 40 kg CO₂/year\n• Unplug devices on standby: saves ~5–10% on electricity bill\n• Wash clothes at 30°C not 60°C: saves 40% energy per wash\n\nSmall habits, big impact over time!`;
+  }
+  // What can I do / general
+  if(lq.match(/what can|what should|where to start|how to/)){
+    return`Based on your data, here's where to start, ${name}:\n\n1. Your biggest category is **${topCat?.[0]||'not set'}** — focus here first for the most impact\n2. Your daily average is **${avg.toFixed(1)} kg** — the target is under 7 kg\n3. ${S.goals.length===0?'Set a goal on the Goals page to stay motivated':'You have '+S.goals.length+' goal(s) set — keep tracking against them'}\n\nWant specific tips for any of your categories? Just ask me!`;
+  }
+  // Greeting
+  if(lq.match(/^(hi|hello|hey|hiya|sup|what's up|yo)/)){
+    return`Hey ${name}! 👋 I'm EcoAI, your personal carbon footprint assistant.\n\nYou've logged ${S.logs.length} activities and your daily average is ${avg.toFixed(1)} kg CO₂. The sustainable target is under 7 kg/day.\n\nWhat would you like to know? I can tell you how you're doing, give you tips, check your goals, or compare you to the global average!`;
+  }
+  // Default — always give data
+  return`Great question, ${name}! Here's a snapshot of your data to help answer:\n\n• Today: ${todayKg.toFixed(1)} kg CO₂\n• Daily average: ${avg.toFixed(1)} kg CO₂\n• Biggest category: ${topCat?.[0]||'none yet'}\n• Total logs: ${S.logs.length}\n\nTry asking me something like "give me tips to reduce my footprint" or "how do I compare to the global average" for more specific advice!`;
+}
+
+function addMsg(role,text){
+  const msgsEl=document.getElementById('chatMsgs');
+  const isUser=role==='user';
+  const initials=S.currentUser?.name?.slice(0,2).toUpperCase()||'ME';
+  const time=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const div=document.createElement('div');
+  div.className='chat-msg '+(isUser?'user':'ai');
+  const formatted=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  div.innerHTML=`<div class="chat-msg-avatar">${isUser?initials:'🌿'}</div><div><div class="chat-bubble">${formatted}</div><div class="chat-msg-time">${time}</div></div>`;
+  msgsEl.appendChild(div);
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+
+function addTyping(){
+  const msgsEl=document.getElementById('chatMsgs');
+  const div=document.createElement('div');
+  div.className='chat-msg ai';div.id='typingEl';
+  div.innerHTML='<div class="chat-msg-avatar">🌿</div><div><div class="chat-bubble"><div class="typing-wrap"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div></div>';
+  msgsEl.appendChild(div);msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+
+function removeTyping(){
+  const el=document.getElementById('typingEl');
+  if(el)el.remove();
+}
+
+function renderSuggestions(){
+  const el=document.getElementById('chatSuggs');
+  if(!el)return;
+  if(chatHistory.length>2){el.innerHTML='';return;}
+  const shown=SUGGESTIONS.sort(()=>Math.random()-0.5).slice(0,4);
+  el.innerHTML=shown.map(s=>`<button class="chat-sugg" onclick="quickAsk(${JSON.stringify(s)})">${s}</button>`).join('');
+}
+
+function quickAsk(text){
+  document.getElementById('chatInput').value=text;
+  sendChat();
+}
+
+async function sendChat(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim();
+  if(!msg)return;
+  input.value='';
+  document.getElementById('chatSendBtn').disabled=true;
+  document.getElementById('chatStatus').textContent='Thinking…';
+  addMsg('user',msg);
+  document.getElementById('chatSuggs').innerHTML='';
+  addTyping();
+  // Small delay to feel like it's thinking
+  await new Promise(r=>setTimeout(r,600+Math.random()*400));
+  const reply=smartAnswer(msg);
+  removeTyping();
+  addMsg('ai',reply);
+  chatHistory.push({q:msg,a:reply});
+  document.getElementById('chatSendBtn').disabled=false;
+  document.getElementById('chatStatus').textContent='Ready — ask me about your carbon footprint';
+  renderSuggestions();
+}
+
+function initChat(){
+  const msgsEl=document.getElementById('chatMsgs');
+  if(!msgsEl||msgsEl.children.length>0)return;
+  const name=S.currentUser?.name?.split(' ')[0]||'there';
+  const stats=S.currentUser&&S.logs.length>0?getStats():null;
+  let greeting;
+  if(!S.currentUser){
+    greeting="Hi! I'm EcoAI 🌿\n\nSelect a user first (go to the Users page and click **Track**) — then I can give you personalised advice based on your real carbon data!";
+  }else if(S.logs.length===0){
+    greeting=`Hi ${name}! I'm EcoAI 🌿\n\nYou haven't logged any activities yet. Head to **Activity Logs** and add your first entry — once you have data I'll give you specific insights and tips!`;
+  }else{
+    const{todayKg,avg}=stats;
+    greeting=`Hi ${name}! I'm EcoAI 🌿\n\nYou have **${S.logs.length} logs** and your daily average is **${avg.toFixed(1)} kg CO₂**. Today you've produced **${todayKg.toFixed(1)} kg** so far.\n\nAsk me anything about your carbon data — I know your exact numbers!`;
+  }
+  addMsg('ai',greeting);
+  renderSuggestions();
+  chatReady=true;
+}
+
+function clearChat(){
+  chatHistory=[];
+  const msgsEl=document.getElementById('chatMsgs');
+  if(msgsEl)msgsEl.innerHTML='';
+  chatReady=false;
+  initChat();
+  toast('Chat cleared','success');
+}
+
+// UI HELPERS
+function renderAll(){renderDashboard();renderLogs();renderGoals();renderUsers();updateSidebar();}
+function showPage(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-btn').forEach(n=>n.classList.remove('active'));
+  if(navEl)navEl.classList.add('active');
+  const titles={dashboard:'Dashboard',logs:'Activity Logs',goals:'Goals',users:'Users',chat:'EcoAI Chat'};
+  document.getElementById('pageTitle').textContent=titles[id]||id;
+  closeSidebar();
+  document.getElementById('mainEl').scrollTop=0;
+  if(id==='chat'){setTimeout(()=>{if(!chatReady)initChat();renderSuggestions();},80);}
+}
+function updateSidebar(){
+  const u=S.currentUser;
+  document.getElementById('sAvatar').textContent=u?u.name.slice(0,2).toUpperCase():'?';
+  document.getElementById('sName').textContent=u?u.name:'No user selected';
+  document.getElementById('sEmail').textContent=u?u.email:'Select a user to start';
+  document.getElementById('userCount').textContent=S.users.length;
+}
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeModal(o.id)}));
+function confirm2(title,sub,cb){
+  document.getElementById('confirmTitle').textContent=title;
+  document.getElementById('confirmText').textContent=sub;
+  document.getElementById('confirmSub').textContent='';
+  document.getElementById('confirmBtn').onclick=()=>{cb();closeModal('confirmModal');};
+  openModal('confirmModal');
+}
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast show '+type;
+  setTimeout(()=>el.classList.remove('show'),2800);
+}
+function setView(mode){
+  document.documentElement.classList.remove('phone-view','laptop-view');
+  document.documentElement.classList.add(mode+'-view');
+  localStorage.setItem('et-view',mode);
+  document.getElementById('vtPhone').classList.toggle('active',mode==='phone');
+  document.getElementById('vtLaptop').classList.toggle('active',mode==='laptop');
+  if(mode==='laptop')closeSidebar();
+}
+(function(){
+  const v=localStorage.getItem('et-view')||'laptop';
+  document.documentElement.classList.add(v+'-view');
+  window.addEventListener('DOMContentLoaded',()=>{
+    const pb=document.getElementById('vt'+v.charAt(0).toUpperCase()+v.slice(1));
+    if(pb){document.querySelectorAll('.vt-btn').forEach(b=>b.classList.remove('active'));pb.classList.add('active');}
+  });
+})();
+function toggleTheme(){
+  const dark=document.documentElement.classList.toggle('dark');
+  localStorage.setItem('et-theme',dark?'dark':'light');
+  toast(dark?'🌙 Dark mode on':'☀️ Light mode on');
+}
+(function(){if(localStorage.getItem('et-theme')==='dark')document.documentElement.classList.add('dark');})();
+function toggleSidebar(){
+  const s=document.getElementById('sidebar'),o=document.getElementById('mobileOverlay');
+  const open=s.classList.toggle('mobile-open');
+  o.classList.toggle('open',open);
+  document.body.style.overflow=open?'hidden':'';
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('mobileOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function emptyRow(cols,title,sub){return`<tr class="empty-row"><td colspan="${cols}"><div class="empty-icon">🌿</div><strong>${title}</strong><br><span style="font-weight:300">${sub}</span></td></tr>`;}
+function today(){return new Date().toISOString().split('T')[0];}
+function fmtDate(iso){if(!iso)return'—';try{return new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}catch{return'—'}}
+function $v(id){return document.getElementById(id).value.trim();}
+</script>
+</body>
+</html>
